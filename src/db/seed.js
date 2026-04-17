@@ -1,8 +1,12 @@
 require('dotenv').config({ path: require('path').resolve(__dirname, '../../.env'), quiet: true });
 const mongoose = require('mongoose');
 const Pokemon = require('../models/pokemon');
+const User = require('../models/user');
 
 const MONGO_URI = process.env.MONGO_URI || 'mongodb://localhost:27017/pokemon-api-rest';
+
+const ADMIN_USERNAME = process.env.ADMIN_USERNAME || 'admin';
+const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || 'mdp1234';
 
 const pokemons = [
   {
@@ -101,6 +105,15 @@ async function seed() {
 
     const created = await Pokemon.insertMany(pokemons);
     console.log(`${created.length} pok\u00e9mons ins\u00e9r\u00e9s avec succ\u00e8s.`);
+
+    const existingAdmin = await User.findOne({ username: ADMIN_USERNAME });
+    if (existingAdmin) {
+      await User.deleteOne({ username: ADMIN_USERNAME });
+      console.log(`Ancien utilisateur ${ADMIN_USERNAME} supprim\u00e9.`);
+    }
+
+    const admin = await User.create({ username: ADMIN_USERNAME, password: ADMIN_PASSWORD });
+    console.log(`Utilisateur admin ${admin.username} cr\u00e9\u00e9 avec succ\u00e8s.`);
 
     await mongoose.connection.close();
     console.log('Connexion ferm\u00e9e.');
